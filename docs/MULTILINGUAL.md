@@ -1,5 +1,7 @@
 # Multilingual Models & Live Language Whitelist in `tstt`
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/morpux/tstt/blob/feat/multilingual-whitelist/notebooks/convert_multilingual_tstt.ipynb)
+
 `tstt` ships with English-only release models (`stt_en_conformer_ctc_small` and `parakeet-tdt_ctc-110m`), but its C99 FastConformer engine and `tools/convert.py` already match **NVIDIA's open 10-language FastConformer Hybrid Large P&C** checkpoint (`80` mel bands, `dw_striding x8`, `d_model=512`, `L=17`, `aux_ctc`) with zero retraining required.
 
 ---
@@ -8,6 +10,10 @@
 
 Model: **`nvidia/nemo/stt_multilingual_fastconformer_hybrid_large_pc`** (v1.21.0, ~114M params, CC-BY-4.0, trained on ~20,000 hours across 10 languages: `by`, `de`, `en`, `es`, `it`, `ru`, `ua`, `fr`, `hr`, `pl`).
 
+### Option A — Google Colab (recommended, ~20s on free CPU, no local PyTorch)
+Click the badge above or open [`notebooks/convert_multilingual_tstt.ipynb`](../notebooks/convert_multilingual_tstt.ipynb) directly in Colab to generate and download `multi.q8.tstt` (~111.6 MB).
+
+### Option B — Local CLI
 ```sh
 # 1. Build tstt (C99, AVX2/NEON/WASM)
 make -j
@@ -26,8 +32,6 @@ python3 tools/convert.py models/multi models/multi.q8.tstt --quant q8 --fold-ln
 # 4. Run inference on 16 kHz mono WAV (no Python or PyTorch at runtime)
 ./build/tstt -m models/multi.q8.tstt -t 4 sample_es.wav
 ```
-
-> **Tip (Google Colab):** If you don't want to install PyTorch locally just to run `tools/convert.py` once, run steps 2–3 in a free CPU Colab runtime (~15 seconds total) and download only the resulting `multi.q8.tstt` (~111.6 MB).
 
 ### Measured Performance (x86-64 AVX2, 4 threads)
 - **File size:** `111.6 MB` (`107 MiB`, 476 tensors, `int8` per-channel)
